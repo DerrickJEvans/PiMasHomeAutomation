@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎄 Smart Home Companion</title>
+    <title>🎄 Smart Home Companion Dashboard</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -146,26 +146,62 @@
             background-color: var(--warning-color);
         }
 
-        .info-bar {
-            text-align: center;
-            color: #64748b;
-            font-size: 0.8rem;
-            margin-top: 20px;
+        .color-selector {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        input[type="color"] {
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            background: none;
+            outline: none;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: 3px solid #334155;
+            border-radius: 50%;
+        }
+
+        .color-label {
+            font-family: monospace;
+            font-size: 1rem;
+            font-weight: bold;
+            background-color: #334155;
+            padding: 4px 10px;
+            border-radius: 5px;
         }
     </style>
+    <script>
+        function setRingColor(hexVal) {
+            const cleanHex = hexVal.substring(1);
+            document.getElementById("color-hex-text").innerText = hexVal.toUpperCase();
+            fetch('/set_color?hex=' + cleanHex);
+        }
+    </script>
 </head>
 <body>
     <div class="dashboard">
         <h1>🎄 Smart Home Companion</h1>
 
-        <!-- Active Intruder Alert Banner -->
+        <!-- Alarm Tripped Banner -->
         {% if alarm %}
         <div class="alert-banner">
             🚨 INTRUDER MOTION DETECTED! 🚨
         </div>
         {% endif %}
         
-        <!-- Climate Readings Grid -->
+        <!-- Environment Sensor Displays -->
         <div class="section">
             <div class="section-title">Environmental Data</div>
             <div class="grid">
@@ -187,34 +223,48 @@
                 </div>
             </div>
             <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 10px; text-align: center;">
-                Outside Condition: <strong>{{ weather_desc }}</strong>
+                Outside Sky: <strong>{{ weather_desc }}</strong>
             </div>
         </div>
         
-        <!-- Security & System Controls -->
+        <!-- NeoPixel Interactive Light Panel -->
         <div class="section">
-            <div class="section-title">Control Panel</div>
+            <div class="section-title">NeoPixel Ring Lamp Control</div>
+            <div class="card" style="margin-bottom: 12px;">
+                <div class="color-selector">
+                    <input type="color" value="#{{ color_hex }}" oninput="setRingColor(this.value)">
+                    <span id="color-hex-text" class="color-label">#{{ color_hex|upper }}</span>
+                </div>
+                <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Reset back to temperature mapping -->
+                    <a href="/reset_pixels" class="btn btn-success" style="font-size: 0.9rem; padding: 10px;">
+                        🔄 Reset Ring to Thermometer Mode
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security & Hardware Controls -->
+        <div class="section">
+            <div class="section-title">System Action Panel</div>
             <div class="btn-list">
-                <!-- If Alarm is active, show Silence button at top -->
                 {% if alarm %}
                 <a href="/silence" class="btn btn-danger">
                     🔕 Silence Alarm Siren
                 </a>
                 {% endif %}
 
-                <!-- Arm/Disarm toggle -->
                 <a href="/toggle_arm" class="btn {% if armed %}btn-warning{% else %}btn-success{% endif %}">
-                    {% if armed %}🔒 Disarm Security System{% else %}🔓 Arm Security System{% endif %}
+                    {% if armed %}🔒 Disarm Alarm Monitors{% else %}🔓 Arm Alarm Monitors{% endif %}
                 </a>
 
-                <!-- LED Control -->
                 <a href="/toggle_led" class="btn {% if led_state == 'ON' %}btn-success{% else %}btn-danger{% endif %}">
                     Toggle LED (Current: {{ led_state }})
                 </a>
             </div>
         </div>
         
-        <div class="info-bar">
+        <div style="text-align: center; color: #64748b; font-size: 0.8rem; margin-top: 20px;">
             Pi Dashboard • Local Host Connection
         </div>
     </div>

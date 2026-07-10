@@ -9,12 +9,13 @@ Each day introduces a single new electronic component, explains a core software/
 ## 🛠️ The Final Project: What We Are Building
 By Day 12, you will have a complete desktop smart station that:
 * **Monitors Room Climate**: Tracks indoor temperature and humidity.
+* **Outputs Beautiful RGB Color**: Uses a **WS2812B 8-NeoPixel Ring** to provide visual status (temperature color scale, spinning loading rings, rotating red-and-blue police beacons for security, and auto-nightlight glow).
 * **Displays a Custom UI**: Uses a premium, low-power **2.9" e-Paper display** to show graphs, local stats, and custom themes (Light Mode vs. Dark Mode).
 * **Shows Real-time Weather**: Connects to the internet to pull live forecasts for your city.
-* **Acts as a Security System**: Uses a motion sensor to sound an alarm and alert your smartphone (via Discord/Telegram).
+* **Acts as a Security System**: Uses a motion sensor to sound an alarm, flash the NeoPixel ring, and alert your smartphone (via Discord/Telegram).
 * **Features an Analog Gauge**: Uses a servo motor to control a physical needle showing the temperature level.
-* **Has a Web Interface**: Hosts a local Flask web page, allowing you to monitor and control the hub from your phone.
-* **Is Beautifully Packaged**: Housed in a custom craft cardboard or 3D-printed enclosure.
+* **Has a Web Interface**: Hosts a local Flask web page, allowing you to monitor values and change the color of the NeoPixel Ring using an **RGB color wheel** from your phone!
+* **Is Beautifully Packaged**: Housed in a custom craft cardboard or 3D-printed enclosure with a circular viewing port for the NeoPixel Ring.
 
 ---
 
@@ -26,21 +27,19 @@ By Day 12, you will have a complete desktop smart station that:
 | **Day 1** | Red LED, 220Ω Resistor, Breadboard, Jumper wires | GPIO Outputs, circuits | ~$3.00 |
 | **Day 2** | Tactile Push Button | GPIO Inputs, debouncing | ~$0.50 |
 | **Day 3** | Passive Piezo Buzzer | PWM (Pulse Width Modulation) | ~$1.00 |
-| **Day 4** | DHT11 Temperature & Humidity Sensor | Single-wire communication | ~$2.00 |
-| **Day 5** | 2.9" e-Paper Display Module (with Pi HAT) | SPI Protocol, e-ink physics | ~$18.00 |
-| **Day 6** | HC-SR501 PIR Motion Sensor | Hardware interrupts | ~$1.50 |
-| **Day 7** | Photoresistor (LDR) & 1µF Capacitor | RC timing, analog-to-digital | ~$0.80 |
-| **Day 8** | SG90 Micro Servo Motor | Angles, duty cycles | ~$2.00 |
-| **Day 9** | Internet access (Built-in WiFi) | HTTP requests, API keys | Free |
-| **Day 10** | Flask Web Server | Web development, routing | Free |
-| **Day 11** | Discord/Telegram API | Webhooks, bot notifications | Free |
-| **Day 12** | Cardboard/Crafts OR 3D Filament | Packaging & integration | ~$0.00 - $3.00 |
+| **Day 4** | WS2812B 8-NeoPixel Ring | Addressable RGB, DMA, Colorspace | ~$2.50 |
+| **Day 5** | DHT11 Temperature & Humidity Sensor | Single-wire communication | ~$2.00 |
+| **Day 6** | 2.9" e-Paper Display Module (with Pi HAT) | SPI Protocol, e-ink physics | ~$18.00 |
+| **Day 7** | HC-SR501 PIR Motion Sensor | Hardware interrupts | ~$1.50 |
+| **Day 8** | Photoresistor (LDR) & 1µF Capacitor | RC timing, analog-to-digital | ~$0.80 |
+| **Day 9** | SG90 Micro Servo Motor | Angles, duty cycles | ~$2.00 |
+| **Day 10** | Internet access (Built-in WiFi) | HTTP requests, API keys | Free |
+| **Day 11** | Flask Web Server & RGB Color Picker | Web interface, color control | Free |
+| **Day 12** | Cardboard/Crafts OR 3D Filament | Packaging, Alerts & Webhooks | ~$0.00 - $3.00 |
 
 ---
 
 ## 🚀 Raspberry Pi Initial Setup Guide
-
-Before diving into Day 1, you must set up your Raspberry Pi Zero. 
 
 ### 1. Flash the SD Card
 1. Download the [Raspberry Pi Imager](https://www.raspberrypi.com/software/).
@@ -57,10 +56,9 @@ Insert the SD card into your Pi Zero, power it up, and open a terminal on your c
 ```bash
 ssh username@pimas.local
 ```
-*(Replace `username` with the username you set during flashing).*
 
 ### 3. Enable SPI and I2C Protocols
-The e-Paper display and other sensors require SPI/I2C communication. Enable them in the Raspberry Pi configuration menu:
+The e-Paper display and other sensors require SPI/I2C communication. Enable them:
 ```bash
 sudo raspi-config
 ```
@@ -70,10 +68,10 @@ sudo raspi-config
 4. Finish and reboot the Pi (`sudo reboot`).
 
 ### 4. Install System Dependencies & Setup Python
-After logging back in, install the essential build dependencies:
+After logging back in, install the essential build dependencies (necessary for compiler plugins used by NeoPixel libraries):
 ```bash
 sudo apt update
-sudo apt install -y python3-pip python3-venv git libopenjp2-7 libtiff6 python3-pil
+sudo apt install -y python3-pip python3-venv git libopenjp2-7 libtiff6 python3-pil gcc make python3-dev
 ```
 
 Navigate to your workspace directory, create a virtual environment, and activate it:
@@ -85,7 +83,7 @@ source env/bin/activate
 Install the project libraries:
 ```bash
 pip install --upgrade pip
-pip install gpiozero rpi.gpio adafruit-circuitpython-dht requests Flask Pillow spidev
+pip install gpiozero rpi.gpio adafruit-circuitpython-dht requests Flask Pillow spidev rpi_ws281x adafruit-circuitpython-neopixel
 ```
 
 ---
@@ -95,12 +93,12 @@ pip install gpiozero rpi.gpio adafruit-circuitpython-dht requests Flask Pillow s
 * **[Day 1: Hello World of Hardware (Blinking LED)](./day01_blink/)**
 * **[Day 2: User Input (The Button Toggle)](./day02_button/)**
 * **[Day 3: Play a Tune (Passive Buzzer)](./day03_buzzer/)**
-* **[Day 4: Sensing the Room (Climate Sensor)](./day04_dht11/)**
-* **[Day 5: e-Paper Display (SPI Graphics)](./day05_epaper/)**
-* **[Day 6: Intruder Alert! (Motion Sensor)](./day06_motion/)**
-* **[Day 7: Ambient UI Styling (Capacitor Charging)](./day07_light_sensor/)**
-* **[Day 8: The Physical Gauge (Servo Motor)](./day08_servo/)**
-* **[Day 9: Fetching the Cloud (Internet Weather API)](./day09_weather_api/)**
-* **[Day 10: Hosting a Local Dashboard (Flask Web Server)](./day10_web_server/)**
-* **[Day 11: Real-time Notifications (Telegram/Discord Webhooks)](./day11_notifications/)**
+* **[Day 4: Addressable RGB (WS2812B NeoPixel Ring)](./day04_neopixel/)**
+* **[Day 5: Sensing the Room (Climate Sensor)](./day05_dht11/)**
+* **[Day 6: e-Paper Display (SPI Graphics)](./day06_epaper/)**
+* **[Day 7: Intruder Alert! (Motion Sensor)](./day07_motion/)**
+* **[Day 8: Ambient UI & Nightlight (Capacitor Charging)](./day08_light_sensor/)**
+* **[Day 9: The Physical Gauge (Servo Motor)](./day09_servo/)**
+* **[Day 10: Fetching the Cloud (Internet Weather API)](./day10_weather_api/)**
+* **[Day 11: Hosting a Local Dashboard (Flask Web Server)](./day11_web_server/)**
 * **[Day 12: Crafting the Companion & System Integration](./day12_final/)**
