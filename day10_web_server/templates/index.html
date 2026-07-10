@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 PiMas Home Companion</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #ef4444;
+            --success-color: #10b981;
+            --primary-color: #3b82f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            color: var(--text-color);
+            font-size: 1.8rem;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 12px;
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .card {
+            background-color: #0f172a;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .card-val {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 5px;
+        }
+
+        .btn-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-danger {
+            background-color: var(--accent-color);
+        }
+
+        .state-label {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background-color: #475569;
+            margin-left: 8px;
+        }
+
+        .state-active {
+            background-color: var(--success-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <h1>🎄 PiMas Companion</h1>
+        
+        <!-- Sensor Readings -->
+        <div class="section">
+            <div class="section-title">Room Climate</div>
+            <div class="grid">
+                <div class="card">
+                    <div>Temp</div>
+                    <div class="card-val">{{ temp }}°C</div>
+                </div>
+                <div class="card">
+                    <div>Humidity</div>
+                    <div class="card-val">{{ humidity }}%</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Controls -->
+        <div class="section">
+            <div class="section-title">Hardware Control</div>
+            <div class="btn-list">
+                <a href="/toggle_led" class="btn {% if led_state == 'ON' %}btn-success{% else %}btn-danger{% endif %}">
+                    Toggle LED (Current: {{ led_state }})
+                </a>
+                <a href="/buzz" class="btn">
+                    🔊 Trigger Buzzer Chime
+                </a>
+            </div>
+        </div>
+        
+        <div style="text-align: center; color: #64748b; font-size: 0.8rem; margin-top: 20px;">
+            Powered by Raspberry Pi Zero
+        </div>
+    </div>
+</body>
+</html>

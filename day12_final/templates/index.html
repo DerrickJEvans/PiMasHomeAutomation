@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 Smart Home Companion</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #ef4444;
+            --success-color: #10b981;
+            --primary-color: #3b82f6;
+            --warning-color: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            color: var(--text-color);
+            font-size: 1.8rem;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 12px;
+        }
+
+        .alert-banner {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .card {
+            background-color: #0f172a;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #334155;
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .card-val {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .card-val-alt {
+            color: var(--success-color);
+        }
+
+        .btn-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            display: block;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-danger {
+            background-color: var(--accent-color);
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+
+        .info-bar {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <h1>🎄 Smart Home Companion</h1>
+
+        <!-- Active Intruder Alert Banner -->
+        {% if alarm %}
+        <div class="alert-banner">
+            🚨 INTRUDER MOTION DETECTED! 🚨
+        </div>
+        {% endif %}
+        
+        <!-- Climate Readings Grid -->
+        <div class="section">
+            <div class="section-title">Environmental Data</div>
+            <div class="grid">
+                <div class="card">
+                    <div class="card-title">🌡️ Indoor Temp</div>
+                    <div class="card-val">{{ "%.1f"|format(temp_in) }}°C</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">💧 Indoor Humidity</div>
+                    <div class="card-val">{{ "%.0f"|format(humid_in) }}%</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">🌡️ Outdoor Temp</div>
+                    <div class="card-val card-val-alt">{{ "%.1f"|format(temp_out) }}°C</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">💧 Outdoor Humidity</div>
+                    <div class="card-val card-val-alt">{{ "%.0f"|format(humid_out) }}%</div>
+                </div>
+            </div>
+            <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 10px; text-align: center;">
+                Outside Condition: <strong>{{ weather_desc }}</strong>
+            </div>
+        </div>
+        
+        <!-- Security & System Controls -->
+        <div class="section">
+            <div class="section-title">Control Panel</div>
+            <div class="btn-list">
+                <!-- If Alarm is active, show Silence button at top -->
+                {% if alarm %}
+                <a href="/silence" class="btn btn-danger">
+                    🔕 Silence Alarm Siren
+                </a>
+                {% endif %}
+
+                <!-- Arm/Disarm toggle -->
+                <a href="/toggle_arm" class="btn {% if armed %}btn-warning{% else %}btn-success{% endif %}">
+                    {% if armed %}🔒 Disarm Security System{% else %}🔓 Arm Security System{% endif %}
+                </a>
+
+                <!-- LED Control -->
+                <a href="/toggle_led" class="btn {% if led_state == 'ON' %}btn-success{% else %}btn-danger{% endif %}">
+                    Toggle LED (Current: {{ led_state }})
+                </a>
+            </div>
+        </div>
+        
+        <div class="info-bar">
+            Pi Dashboard • Local Host Connection
+        </div>
+    </div>
+</body>
+</html>
